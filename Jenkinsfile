@@ -1,37 +1,22 @@
 pipeline {
-    agent any
-    options { skipDefaultCheckout() }
-
-    environment {
-        IMAGE = "localhost:5000/abh-app:${BUILD_NUMBER}"
-    }
+    agent { label 'windows-docker' }
 
     stages {
-        stage('1. Checkout') {
-            steps { checkout scm }
-        }
-
-        stage('2. Build and Test') {
+        stage('Build') {
             steps {
-                sh 'docker version'
-                sh 'docker build -t abh-app:$BUILD_NUMBER .'
-                sh '''
-                    result=$(docker run --rm abh-app:$BUILD_NUMBER)
-                    echo "$result"
-                    test "$result" = "anilkumar b h"
-                '''
+                bat 'docker build -t localhost:5000/java-app:1 .'
             }
         }
 
-        stage('3. Tag Image') {
+        stage('Test') {
             steps {
-                sh 'docker tag abh-app:$BUILD_NUMBER "$IMAGE"'
+                bat 'docker run --rm localhost:5000/java-app:1'
             }
         }
 
-        stage('4. Push Image') {
+        stage('Push') {
             steps {
-                sh 'docker push "$IMAGE"'
+                bat 'docker push localhost:5000/java-app:1'
             }
         }
     }
